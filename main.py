@@ -1,7 +1,7 @@
 import re
 import sys
 
-NAMES = ["Sarah Johnson", "Michael Chen"]  # synthetic term list
+NAMES = ["Sarah Johnson", "Josh Harvey"]  # synthetic term list
 PATTERNS = {
     "EMPID": re.compile(r"\bEMP\d+\b"),
     "TICKET": re.compile(r"\bIT-\d+\b"),
