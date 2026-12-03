@@ -1,6 +1,6 @@
 # IT Help Desk Privacy Gateway
 
-Milestone M3 (working prototype).
+Milestone M3.
 
 The program helps an IT help desk technician summarize a support ticket with an AI tool without sending private values. It finds sensitive values, replaces them with placeholders locally, sends only the masked text to an offline mock provider, checks the response, and puts the original values back locally.
 
