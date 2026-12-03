@@ -35,7 +35,7 @@ class Tests(unittest.TestCase):
 
     def test_repeated_and_distinct(self):
         masked, mapping = mask(
-            "Sarah Johnson called. Michael Chen helped Sarah Johnson.", "r1")
+            "Sarah Johnson called. Josh Harvey helped Sarah Johnson.", "r1")
         self.assertEqual(masked,
             "[[r1:NAME:1]] called. [[r1:NAME:2]] helped [[r1:NAME:1]].")
         self.assertEqual(len(mapping), 2)
@@ -99,7 +99,7 @@ class Tests(unittest.TestCase):
 
     def test_independent_request_mappings(self):
         masked1, mapping1 = mask("Sarah Johnson called.", "r1")
-        masked2, mapping2 = mask("Michael Chen called.", "r2")
+        masked2, mapping2 = mask("Josh Harvey called.", "r2")
         self.assertIn("[[r1:NAME:1]]", mapping1)
         self.assertIn("[[r2:NAME:1]]", mapping2)
         self.assertNotIn("[[r1:NAME:1]]", mapping2)
