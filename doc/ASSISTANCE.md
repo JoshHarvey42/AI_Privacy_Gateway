@@ -2,6 +2,8 @@
 
 Each entry: what was suggested, what I decided, and how I checked it.
 
+Tool used: Claude
+
 ## 1. Rejecting placeholder-like input
 
 - Suggestion: Rejecting any inputs that try to forge a placeholder
@@ -18,7 +20,7 @@ Each entry: what was suggested, what I decided, and how I checked it.
 
 - Suggestion: What test cases to check.
 - Decision: Included each test case and manually checked to make sure they work.
-- Check: Ran `python -m unittest -v` and confirmed `Ran 10 tests ... OK`. For the masking test, compared the masked text with `[[r1:NAME:1]] ([[r1:EMPID:1]]) submitted ticket [[r1:TICKET:1]]. Her laptop cannot connect to Wi-Fi.` and confirmed Sarah, EMP1042, and IT-5821 do not appear in it.
+- Check: Ran `python -m unittest -v` and confirmed `Ran 22 tests ... OK`. For the masking test, compared the masked text with `[[r1:NAME:1]] ([[r1:EMPID:1]]) submitted ticket [[r1:TICKET:1]]. Her laptop cannot connect to Wi-Fi.` and confirmed Sarah, EMP1042, and IT-5821 do not appear in it.
 
 ## 4. Documentation
 
