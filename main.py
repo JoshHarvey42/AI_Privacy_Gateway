@@ -16,6 +16,7 @@ PROMPTS = {
            "and relevant device or ticket details when present. "
            "Keep every [[...]] placeholder exactly as written. Do not invent facts."),
 }
+REQUIRED_SECTIONS = ("Summary:", "Details:")
 TOKEN_RE = re.compile(r"\[\[([A-Za-z0-9_-]+):([A-Z]+):(\d+)\]\]")
 
 class GatewayError(Exception):
@@ -24,7 +25,7 @@ class GatewayError(Exception):
 def detect(text):
     matches = [(m.start(), m.end(), "NAME", m.group())
                for name in NAMES
-               for m in re.finditer(re.escape(name), text)]
+               for m in re.finditer(r"\b" + re.escape(name) + r"\b", text)]
     for category, pattern in PATTERNS.items():
         matches += [(m.start(), m.end(), category, m.group())
                     for m in pattern.finditer(text)]
@@ -89,6 +90,8 @@ def prepare_request(text, rid, policies=None, prompt_version="v1"):
 def mock_provider(request, mode="normal", rid="r1"):
     if mode == "failure":
         raise GatewayError("provider failure")
+    if mode == "timeout":
+        raise TimeoutError("provider timed out")
     if mode == "invalid":
         return f"Summary: [[{rid}:NAME:99]] reported an issue."
     if mode == "foreign":
@@ -119,6 +122,8 @@ def validate(response, rid, mapping):
     remaining = TOKEN_RE.sub("", response)
     if "[[" in remaining or "]]" in remaining:
         raise GatewayError("malformed placeholder in response")
+    if any(section not in response for section in REQUIRED_SECTIONS):
+        raise GatewayError("malformed provider response: missing Summary or Details section")
 
 def restore(response, mapping):
     return TOKEN_RE.sub(lambda match: mapping[match.group()], response)
@@ -134,6 +139,8 @@ def run(text, rid="r1", provider_mode="normal", show_request=False,
         response = mock_provider(request, provider_mode, rid)
     except GatewayError:
         raise
+    except TimeoutError:
+        raise GatewayError("provider timeout") from None
     except Exception:
         raise GatewayError("provider failure") from None
     validate(response, rid, mapping)
@@ -157,6 +164,8 @@ def main(args):
             mode = "foreign"
         elif arg == "--provider-failure":
             mode = "failure"
+        elif arg == "--provider-timeout":
+            mode = "timeout"
         elif arg == "--prompt-v2":
             prompt_version = "v2"
         elif arg.startswith("--policy="):
@@ -177,3 +186,4 @@ if __name__ == "__main__":
     except GatewayError as error:
         print("ERROR:", error)
         sys.exit(1)
+        
