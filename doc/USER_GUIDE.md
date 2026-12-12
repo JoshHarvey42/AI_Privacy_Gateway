@@ -56,6 +56,8 @@ The default is prompt V1. Prompt V2 gives more specific instructions about the t
 - ERROR: malformed placeholder in response: the provider returned a damaged placeholder, such as one missing a bracket. This is expected with --malformed-provider.
 - ERROR: invalid placeholder in response: the provider returned an unknown or foreign-request placeholder. This is expected with --bad-provider or --foreign-provider.
 - ERROR: provider failure: the simulated provider failed. This is expected with --provider-failure.
+- ERROR: provider timeout: the simulated provider timed out. This is expected with --provider-timeout.
+- ERROR: malformed provider response: missing Summary or Details section: the response did not contain both a Summary: and a Details: section.
 - ERROR: invalid policy: check that the category is NAME, EMPID, TICKET, or IP and that the policy is MASK or REMOVE.
 - A name was not hidden: add it to NAMES in main.py. Use --show-request to check what was sent.
 - python not found: try python3 main.py "..."
@@ -67,7 +69,9 @@ The following flags simulate provider problems:
     python main.py --malformed-provider "Sarah Johnson submitted ticket IT-5821."
     python main.py --foreign-provider "Sarah Johnson submitted ticket IT-5821."
     python main.py --provider-failure "Sarah Johnson submitted ticket IT-5821."
+    python main.py --provider-timeout "Sarah Johnson submitted ticket IT-5821."
 
 Run the automated tests with:
 
     python -m unittest -v
+    
