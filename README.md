@@ -1,6 +1,6 @@
 # IT Help Desk Privacy Gateway
 
-Milestone M3.
+Milestone 4
 
 The program helps an IT help desk technician summarize a support ticket with an AI tool without sending private values. It finds sensitive values, replaces them with placeholders locally, sends only the masked text to an offline mock provider, checks the response, and puts the original values back locally.
 
@@ -68,14 +68,15 @@ Select the more detailed prompt or simulate provider problems:
     python main.py --prompt-v2 "Sarah Johnson submitted ticket IT-5821."
     python main.py --foreign-provider "Sarah Johnson submitted ticket IT-5821."
     python main.py --provider-failure "Sarah Johnson submitted ticket IT-5821."
+    python main.py --provider-timeout "Sarah Johnson submitted ticket IT-5821."
 
-Invalid, malformed, and foreign-request placeholders are rejected before restoration. Provider failures produce a controlled error; the gateway never retries with unmasked text.
+Invalid, malformed, and foreign-request placeholders are rejected before restoration. A response without a Summary and a Details section is also rejected. Provider failures and timeouts produce a controlled error; the gateway never retries with unmasked text.
 
 ## Test
 
     python -m unittest -v
 
-Expected: 20 tests ... OK
+Expected: 22 tests ... OK
 
 ## Files
 
