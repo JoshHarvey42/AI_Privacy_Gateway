@@ -121,6 +121,19 @@ class Tests(unittest.TestCase):
         with self.assertRaises(GatewayError):
             run(TICKET, provider_mode="failure")
 
+    def test_provider_timeout_controlled(self):
+        with self.assertRaisesRegex(GatewayError, "provider timeout"):
+            run(TICKET, provider_mode="timeout")
+
+    def test_response_missing_sections_rejected(self):
+        mapping = {"[[r1:NAME:1]]": "Sarah Johnson"}
+        for bad in ["The user has a problem.", "Summary: [[r1:NAME:1]] called.",
+                    "Details: [[r1:NAME:1]] called.", ""]:
+            with self.subTest(response=bad):
+                with self.assertRaisesRegex(GatewayError,
+                                            "missing Summary or Details"):
+                    validate(bad, "r1", mapping)
+
     def test_prompt_versions_are_available(self):
         request1, _ = prepare_request(TICKET, "r1", prompt_version="v1")
         request2, _ = prepare_request(TICKET, "r2", prompt_version="v2")
@@ -131,3 +144,4 @@ class Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+    
