@@ -105,3 +105,26 @@ The prompt is stored as `v1` in main.py (version v1) and is part of the complete
 - Malformed placeholders in the response are rejected instead of left in the output.
 - The outbound request is built in one function (prepare_request) and can be printed with --show-request.
 - Errors use one exception class (GatewayError) and exit code 1.
+
+## Programming language design
+
+### Types and contracts
+
+Python does not declare types, so main.py checks its contracts while the program runs. Text and responses are strings, matches are tuples `(start, end, category, value)`, and policies, the outbound request, and the mapping are dictionaries. For example, `validate()` rejects a response that is missing a required section:
+
+    if any(section not in response for section in REQUIRED_SECTIONS):
+        raise GatewayError("malformed provider response: missing Summary or Details section")
+
+Java would declare these types and catch some mistakes at compile time. Here the tests do that work.
+
+### State lifetime
+
+The mapping from placeholder to real value exists only for one request. It is a local variable in `run()` and is passed only to `validate()` and `restore()`. When `run()` ends, the mapping is gone, so a placeholder from one request cannot restore a value in another request. This protects privacy because old values are not kept.
+
+### Effects
+
+Most functions only compute a result; they do not print or read anything. Printing and exiting happen in `run()` (when `--show-request` is used), `main()`, and the `if __name__ == "__main__"` block. The mock provider uses no network or files; failures and timeouts are simulated by raising exceptions.
+
+### Interfaces
+
+Each function takes simple inputs and returns simple outputs. The provider interface is the smallest: `mock_provider(request, mode, rid)` takes the request dictionary and returns text (`mode` and `rid` only exist to simulate problems). A real provider could replace it without changing the other functions, and `prepare_request()` is the only place that builds what is sent out.
